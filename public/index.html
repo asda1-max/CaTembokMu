@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaTembokMu - Papan Palet Warna</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-palette fa-bounce" style="color: var(--primary);"></i>
+            <span>CaTembokMu</span>
+        </div>
+        <div class="nav-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Cari warna atau judul...">
+            </div>
+            <button id="themeToggle" class="theme-btn" title="Ganti Tema">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- Form Section (Sidebar style or top on mobile) -->
+        <aside class="create-section">
+            <div class="card glassmorphism sticky-form">
+                <h2 id="formTitle"><i class="fas fa-magic"></i> Rancang Palet</h2>
+                <input type="hidden" id="noteId">
+                
+                <div class="color-control-panel" id="colorControlPanel">
+                    <!-- Di-render oleh JS -->
+                </div>
+                
+                <button type="button" id="addNodeBtn" onclick="addColorNode()" class="btn btn-outline btn-sm" style="margin-bottom: 15px; width: 100%; border-style: dashed;">
+                    <i class="fas fa-plus"></i> Tambah Titik Warna
+                </button>
+
+                <div class="preview-box">
+                    <label>Pratinjau Kombinasi</label>
+                    <div id="color-preview" class="gradient-preview"></div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="judul" class="styled-input" placeholder="Nama Palet (Misal: Sunset Vibe)" required autocomplete="off">
+                </div>
+                
+                <div class="input-group">
+                    <textarea id="isi" class="styled-input" rows="4" placeholder="Deskripsi ide dari warna ini..." required></textarea>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="cancelBtn" onclick="resetForm()" class="btn btn-outline" style="display: none;">
+                        <i class="fas fa-times"></i> Batal
+                    </button>
+                    <button id="saveBtn" onclick="saveNote()" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Grid -->
+        <main class="gallery-section">
+            <div class="section-heading">
+                <h2><i class="fas fa-swatchbook"></i> Koleksi Paletmu</h2>
+                <span class="badge" id="noteCount">0 Palet</span>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png" alt="Empty" width="200">
+                <h3>Belum Ada Inspirasi?</h3>
+                <p>Mulai campurkan warna di panel kiri dan simpan mahakaryamu!</p>
+            </div>
+
+            <div class="masonry-grid" id="notesList">
+                <!-- Data dari JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toastContainer" class="toast-wrapper"></div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
