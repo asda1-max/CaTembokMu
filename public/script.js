@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api/notes';
+const API_URL = '/api/notes';
 let allNotes = [];
 let currentColors = ['#ff6b6b', '#4ecdc4'];
 
@@ -9,9 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderColorControls();
 });
 
-// Setup Events
 function setupEventListeners() {
-    // Search
     document.getElementById('searchInput').addEventListener('input', (e) => {
         const keyword = e.target.value.toLowerCase();
         const filtered = allNotes.filter(n => {
@@ -23,11 +21,9 @@ function setupEventListeners() {
         renderNotes(filtered);
     });
 
-    // Theme
     document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 }
 
-// Multi-Color Management
 function renderColorControls() {
     const container = document.getElementById('colorControlPanel');
     if (!container) return;
@@ -37,7 +33,7 @@ function renderColorControls() {
         const item = document.createElement('div');
         item.className = 'color-picker-item';
         
-        let label = index === 0 ? 'Warna Utama' : `Titik Warna ${index + 1}`;
+        let label = index === 0 ? 'Warna Thumbnail Utama' : `Warna Thumbnail ${index + 1}`;
         
         const deleteBtnHTML = currentColors.length > 1 
             ? `<button type="button" class="icon-btn del-btn" onclick="removeColorNode(${index})" style="color:var(--danger); background:none; border:none; cursor:pointer;" title="Hapus Warna"><i class="fas fa-trash"></i></button>` 
@@ -81,7 +77,6 @@ function addColorNode() {
         showToast('Maksimal 6 warna', 'error');
         return;
     }
-    // duplicate last color as base for new one
     currentColors.push(currentColors[currentColors.length - 1]);
     renderColorControls();
 }
@@ -102,7 +97,6 @@ function updatePreview() {
     }
 }
 
-// Theme Management
 function initTheme() {
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.body.setAttribute('data-theme', savedTheme);
@@ -122,7 +116,6 @@ function updateThemeIcon(theme) {
     if(icon) icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
 }
 
-// Data Fetching
 async function fetchNotes() {
     try {
         const response = await fetch(API_URL);
@@ -140,7 +133,7 @@ function renderNotes(notes) {
     const emptyState = document.getElementById('emptyState');
     const noteCount = document.getElementById('noteCount');
     
-    if(noteCount) noteCount.innerText = `${notes.length} Palet`;
+    if(noteCount) noteCount.innerText = `${notes.length} Catatan`;
     if(!notesList) return;
     
     notesList.innerHTML = '';
@@ -156,7 +149,6 @@ function renderNotes(notes) {
         try {
             if(note.warna_1) colors = JSON.parse(note.warna_1);
         } catch {
-            // Ignore error
         }
         
         if (!Array.isArray(colors) || colors.length === 0) {
@@ -173,27 +165,33 @@ function renderNotes(notes) {
         
         const bubblesHtml = colors.map(c => `<div class="bubble" style="background: ${c}" title="${c}"></div>`).join('');
         
-        // Escape check
         const safeJudul = note.judul ? escapeHTML(note.judul) : '';
         const safeIsi = note.isi ? escapeHTML(note.isi) : '';
         
-        // Date safe
         const tgl = note.tanggal_dibuat ? new Date(note.tanggal_dibuat) : new Date();
         const safeTgl = isNaN(tgl.getTime()) ? '' : tgl.toLocaleDateString('id-ID', dateOptions);
 
         card.innerHTML = `
-            <div class="note-gradient" style="background: ${bgStyle}">
-                <button class="copy-colors-btn" onclick="copyColors('${colors.join("', '")}')" title="Salin Kode Warna">
-                    <i class="fas fa-copy"></i>
-                </button>
-            </div>
             <div class="note-content">
-                <h3 class="note-title">${safeJudul}</h3>
-                <div class="note-date"><i class="far fa-calendar-alt"></i> ${safeTgl}</div>
+                <div class="note-head">
+                    <div class="palette-thumbnail" style="background: ${bgStyle}" title="Thumbnail Palet"></div>
+                    <div class="note-head-text">
+                        <h3 class="note-title">${safeJudul}</h3>
+                        <div class="note-date"><i class="far fa-calendar-alt"></i> ${safeTgl}</div>
+                    </div>
+                </div>
+
+                <div class="note-desc">${safeIsi}</div>
+
+                <div class="palette-meta">
+                    <small><i class="fas fa-palette"></i> Thumbnail Palet</small>
+                    <button class="action-icon" onclick="copyColors('${colors.join("', '")}')" title="Salin Kode Warna">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
                 <div class="color-bubbles" style="flex-wrap: wrap;">
                     ${bubblesHtml}
                 </div>
-                <div class="note-desc">${safeIsi}</div>
                 
                 <div class="note-foot">
                     <button class="action-icon edit-mode" onclick="editNote(${note.id})" title="Edit">
@@ -238,7 +236,7 @@ async function saveNote() {
 
         if(!res.ok) throw new Error('Gagal menyimpan');
         
-        showToast(isEdit ? 'Palet berhasil diperbarui!' : 'Palet baru berhasil disimpan!', 'success');
+        showToast(isEdit ? 'Catatan berhasil diperbarui!' : 'Catatan baru berhasil disimpan!', 'success');
         resetForm();
         fetchNotes();
         titleBtn.innerHTML = ogText;
@@ -255,7 +253,6 @@ function editNote(id) {
     try { 
         if(note.warna_1) colors = JSON.parse(note.warna_1); 
     } catch { 
-        // ignore
     }
 
     if (!Array.isArray(colors) || colors.length === 0) {
@@ -270,19 +267,19 @@ function editNote(id) {
     currentColors = colors;
     renderColorControls();
     
-    document.getElementById('formTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Palet';
-    document.getElementById('saveBtn').innerHTML = '<i class="fas fa-check"></i> Update Palet';
+    document.getElementById('formTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Catatan';
+    document.getElementById('saveBtn').innerHTML = '<i class="fas fa-check"></i> Update Catatan';
     document.getElementById('cancelBtn').style.display = 'inline-flex';
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function deleteNote(id) {
-    if (!confirm('Hapus palet ini dari koleksimu?')) return;
+    if (!confirm('Hapus catatan ini?')) return;
 
     try {
         await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-        showToast('Palet berhasil dihapus', 'success');
+        showToast('Catatan berhasil dihapus', 'success');
         fetchNotes();
         if(document.getElementById('noteId').value == id) resetForm();
     } catch (error) {
@@ -298,7 +295,7 @@ function resetForm() {
     currentColors = ['#ff6b6b', '#4ecdc4'];
     renderColorControls();
     
-    document.getElementById('formTitle').innerHTML = '<i class="fas fa-magic"></i> Rancang Palet';
+    document.getElementById('formTitle').innerHTML = '<i class="fas fa-note-sticky"></i> Tulis Catatan';
     document.getElementById('saveBtn').innerHTML = '<i class="fas fa-save"></i> Simpan';
     document.getElementById('cancelBtn').style.display = 'none';
 }
@@ -329,6 +326,5 @@ function showToast(message, type = 'success') {
     }, 3000);
 }
 
-// Utils
 function escapeHTML(str) { return str ? str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])) : ''; }
 function escapeString(str) { return str ? str.replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n') : ''; }

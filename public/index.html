@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CaTembokMu - Papan Palet Warna</title>
+    <title>CaTembokMu - Notes App</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
         <div class="nav-actions">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Cari warna atau judul...">
+                <input type="text" id="searchInput" placeholder="Cari catatan, isi, atau warna...">
             </div>
             <button id="themeToggle" class="theme-btn" title="Ganti Tema">
                 <i class="fas fa-moon"></i>
@@ -30,7 +30,7 @@
         <!-- Form Section (Sidebar style or top on mobile) -->
         <aside class="create-section">
             <div class="card glassmorphism sticky-form">
-                <h2 id="formTitle"><i class="fas fa-magic"></i> Rancang Palet</h2>
+                <h2 id="formTitle"><i class="fas fa-note-sticky"></i> Tulis Catatan</h2>
                 <input type="hidden" id="noteId">
                 
                 <div class="color-control-panel" id="colorControlPanel">
@@ -38,7 +38,7 @@
                 </div>
                 
                 <button type="button" id="addNodeBtn" onclick="addColorNode()" class="btn btn-outline btn-sm" style="margin-bottom: 15px; width: 100%; border-style: dashed;">
-                    <i class="fas fa-plus"></i> Tambah Titik Warna
+                    <i class="fas fa-plus"></i> Tambah Warna Thumbnail
                 </button>
 
                 <div class="preview-box">
@@ -47,11 +47,11 @@
                 </div>
 
                 <div class="input-group">
-                    <input type="text" id="judul" class="styled-input" placeholder="Nama Palet (Misal: Sunset Vibe)" required autocomplete="off">
+                    <input type="text" id="judul" class="styled-input" placeholder="Judul Catatan" required autocomplete="off">
                 </div>
                 
                 <div class="input-group">
-                    <textarea id="isi" class="styled-input" rows="4" placeholder="Deskripsi ide dari warna ini..." required></textarea>
+                    <textarea id="isi" class="styled-input" rows="4" placeholder="Isi catatanmu di sini..." required></textarea>
                 </div>
 
                 <div class="action-buttons">
@@ -68,14 +68,14 @@
         <!-- Main Content Grid -->
         <main class="gallery-section">
             <div class="section-heading">
-                <h2><i class="fas fa-swatchbook"></i> Koleksi Paletmu</h2>
-                <span class="badge" id="noteCount">0 Palet</span>
+                <h2><i class="fas fa-book-open"></i> Catatanmu</h2>
+                <span class="badge" id="noteCount">0 Catatan</span>
             </div>
 
             <div id="emptyState" class="empty-state" style="display: none;">
                 <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png" alt="Empty" width="200">
-                <h3>Belum Ada Inspirasi?</h3>
-                <p>Mulai campurkan warna di panel kiri dan simpan mahakaryamu!</p>
+                <h3>Belum Ada Catatan?</h3>
+                <p>Tulis catatan pertamamu. Palet warna akan jadi thumbnail catatan.</p>
             </div>
 
             <div class="masonry-grid" id="notesList">
