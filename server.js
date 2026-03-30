@@ -1,7 +1,7 @@
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
-require('dotenv').config();
+require('dotenv').config({ override: true });
 
 const app = express();
 
@@ -9,13 +9,22 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
-const useDbSsl = (process.env.DB_SSL || 'true').trim().toLowerCase() === 'true';
+const dbHost = (process.env.DB_HOST || 'localhost').trim();
+const dbPort = Number(process.env.DB_PORT || 3306);
+const dbUser = (process.env.DB_USER || 'root').trim();
+const dbPassword = (process.env.DB_PASSWORD || '').trim();
+const dbName = (process.env.DB_NAME || 'notes_db').trim();
+const isLocalDb = ['localhost', '127.0.0.1'].includes(dbHost);
+const useDbSsl = isLocalDb
+    ? false
+    : (process.env.DB_SSL ? process.env.DB_SSL.trim().toLowerCase() === 'true' : true);
 
 const dbConfig = {
-    host: (process.env.DB_HOST || 'localhost').trim(),
-    user: (process.env.DB_USER || 'root').trim(),
-    password: (process.env.DB_PASSWORD || '').trim(),
-    database: (process.env.DB_NAME || 'notes_db').trim(),
+    host: dbHost,
+    port: dbPort,
+    user: dbUser,
+    password: dbPassword,
+    database: dbName,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
@@ -30,20 +39,53 @@ if (useDbSsl) {
 
 const db = mysql.createPool(dbConfig);
 
+const notesTableDDL = `
+    CREATE TABLE IF NOT EXISTS notes (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        judul VARCHAR(255) NOT NULL,
+        isi TEXT NOT NULL,
+        warna_1 TEXT,
+        warna_2 VARCHAR(10) DEFAULT '#000000',
+        tanggal_dibuat TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+`;
+
+async function ensureDatabaseExists() {
+    const adminConfig = {
+        host: dbHost,
+        port: dbPort,
+        user: dbUser,
+        password: dbPassword,
+        connectTimeout: 10000
+    };
+
+    if (useDbSsl) {
+        adminConfig.ssl = { rejectUnauthorized: false };
+    }
+
+    const adminConn = mysql.createConnection(adminConfig);
+    await adminConn.promise().query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
+    await adminConn.promise().end();
+}
+
 async function initDatabase() {
     try {
-        await db.promise().query(`
-            CREATE TABLE IF NOT EXISTS notes (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                judul VARCHAR(255) NOT NULL,
-                isi TEXT NOT NULL,
-                warna_1 TEXT,
-                warna_2 VARCHAR(10) DEFAULT '#000000',
-                tanggal_dibuat TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        `);
+        await ensureDatabaseExists();
 
-        await db.promise().query('ALTER TABLE notes MODIFY warna_1 TEXT');
+        await db.promise().query(notesTableDDL);
+
+        try {
+            await db.promise().query('SELECT 1 FROM notes LIMIT 1');
+        } catch (tableErr) {
+            if (tableErr && tableErr.errno === 1932) {
+                console.warn('Tabel notes terdeteksi rusak/stale. Rebuild tabel...');
+                await db.promise().query('DROP TABLE IF EXISTS notes');
+                await db.promise().query(notesTableDDL);
+            } else {
+                throw tableErr;
+            }
+        }
+
         console.log('Database dan tabel siap digunakan!');
     } catch (err) {
         console.error('Gagal inisialisasi database:', err);
